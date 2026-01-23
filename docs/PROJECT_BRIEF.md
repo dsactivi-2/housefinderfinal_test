@@ -1,91 +1,107 @@
-# PROJECT_BRIEF: [Projektname]
+# PROJECT_BRIEF: Lead AI Housefinder MCP
 
-> Kurze Beschreibung des Projekts in einem Satz.
+> MCP server that exposes Lead Builder and Cloud Agents operations to AI clients.
 
-## 1. Projekt-Übersicht
+## 1. Projekt-Uebersicht
 
 | Feld | Wert |
 |------|------|
-| **Name** | [Projektname] |
-| **Owner** | [Name] |
-| **Status** | planning / active / maintenance |
-| **Criticality** | LOW / MEDIUM / HIGH / CRITICAL |
-| **Start** | YYYY-MM-DD |
-| **MVP Target** | YYYY-MM-DD |
+| **Name** | Lead AI Housefinder MCP |
+| **Owner** | TBD |
+| **Status** | active |
+| **Criticality** | HIGH |
+| **Start** | 2026-01-18 |
+| **MVP Target** | TBD |
 
 ## 2. Zweck
 
-Was macht dieses Projekt? Welches Problem löst es?
-
-- ...
-- ...
+Dieses Projekt stellt MCP-Tools bereit, um:
+- Lead Builder Workflows (Campaigns, Leads, Communications, Housing, Candidates, Relocation) per Tool aufzurufen
+- Ops-Aufgaben (Health, Logs, Deploy, Server Stats, DB Read-Only) remote zu steuern
+- Cloud Agents Funktionen (Chat, Tasks, Brain, Audit/Ops) an AI-Clients anzubinden
 
 ## 3. Architektur
 
 ### Komponenten
 ```
-[Projektname]/
-├── apps/
-│   ├── api/          # Backend API
-│   └── web/          # Frontend (falls vorhanden)
-├── packages/
-│   └── shared/       # Shared Code
-└── infra/            # Docker, Terraform, etc.
+lead-ai-housefinder-mcp/
+├── mcp/
+│   └── src/server.ts        # MCP Server
+├── backend/                 # Lead Builder Backend (separat betrieben)
+└── cloud-agents/            # Cloud Agents Backend (separat betrieben)
 ```
 
 ### Tech Stack
 | Komponente | Technologie |
 |------------|-------------|
-| **Backend** | Node.js / Python / Go |
-| **Frontend** | Next.js / React / None |
-| **Database** | PostgreSQL / SQLite |
-| **Hosting** | Vercel / Render / Docker |
+| **MCP Server** | Node.js, TypeScript |
+| **SDK** | @modelcontextprotocol/sdk |
+| **Validation** | zod |
+| **Transport** | stdio |
+| **Ops** | SSH + HTTP |
 
 ### Architektur-Diagramm
 ```
-User → UI → API → Database
-              ↓
-          [Integrations]
+AI Client → MCP Server → Lead Builder Backend
+                     → Cloud Agents Backend
+                     → SSH (pm2, sqlite3)
 ```
 
 ## 4. Capabilities
 
-Siehe: `capabilities.yml`
+Siehe: `mcp/src/server.ts` (Tool-Definitionen).
 
-## 5. Endpoints
+## 5. Endpoints (Backend-Aufrufe)
 
-| Endpoint | Method | Beschreibung | Auth |
-|----------|--------|--------------|------|
-| /health | GET | Health Check | Nein |
-| /api-docs | GET | API Dokumentation | Nein |
-| ... | ... | ... | ... |
+### Lead Builder Backend (LB)
+- `/health`
+- `/v1/dashboard/stats`
+- `/v1/campaigns`, `/v1/campaigns/{id}/stats`
+- `/v1/leads`
+- `/v1/communications`
+- `/v1/templates`
+- `/v1/sources`
+- `/v1/vermieter`
+- `/v1/housing`
+- `/v1/candidates`
+- `/v1/relocation`
+- `/v1/negotiations`
+- `/v1/deals`
+- `/v1/agents/search-housing`
+- `/v1/agents/trigger-call`
 
-Vollständige API-Dokumentation: `CONTRACTS/api_contract.md`
+### Cloud Agents Backend (CA)
+- `/health`
+- `/api/chat/send`
+- `/api/agents/status`
+- `/api/tasks`
+- `/api/brain/ingest/text`
+- `/api/brain/search`
+- `/api/brain/stats`
+- `/api/audit/events`
 
-## 6. Abhängigkeiten
+## 6. Abhaengigkeiten
 
-### Interne Abhängigkeiten
-- ...
-
-### Externe Abhängigkeiten
-- PostgreSQL
-- Redis (falls verwendet)
-- ...
+### Externe Abhaengigkeiten
+- Lead Builder Backend (HTTP + SSH)
+- Cloud Agents Backend (HTTP + SSH)
+- SSH Key mit Zugriff auf die Server
+- Netzwerkzugriff auf die Base URLs
 
 ### Integrationen
-- ...
+- Lead Builder (via `LB_BACKEND_BASE` + `LB_SSH_HOST`)
+- Cloud Agents (via `CA_BACKEND_BASE` + `CA_SSH_HOST`)
 
 ## 7. Deployment
 
-| Environment | URL | Branch |
-|-------------|-----|--------|
-| Development | localhost:8080 | feature/* |
-| Staging | staging.example.com | develop |
-| Production | example.com | main |
+| Environment | Host | Hinweis |
+|-------------|------|--------|
+| Development | lokal | MCP Server via `npx tsx src/server.ts` |
+| Production | remote | MCP Server als Prozess/Service |
 
 ## 8. Kontakt
 
 | Rolle | Name | Email |
 |-------|------|-------|
-| **Owner** | ... | ... |
-| **Dev** | ... | ... |
+| **Owner** | TBD | TBD |
+| **Dev** | TBD | TBD |
